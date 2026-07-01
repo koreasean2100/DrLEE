@@ -40,6 +40,24 @@ const SAMPLE_DATA = {
       title: "공익신고제도의 개선 방안에 관한 연구 — 보호체계의 실효성 강화를 중심으로",
       summary: "공익신고자에게 절차적 부담이 전가되는 현행 신고·보상 체계의 문제를 분석하고, 보호체계의 실효성을 강화하기 위한 제도 개선 방안을 제시한 박사학위 논문.",
       source: "한성대학교 대학원 행정학과", date: "2026.06.27", ref: "https://dspace.hansung.ac.kr/bitstream/2024.oak/10611/2/TH_I1A1A1_%EA%B3%B5%EC%9D%B5%EC%8B%A0%EA%B3%A0%EC%A0%9C%EB%8F%84%EC%9D%98%20%EA%B0%9C%EC%84%A0%20%EB%B0%A9%EC%95%88%EC%97%90%20%EA%B4%80%ED%95%9C%20%EC%97%B0%EA%B5%AC%20.pdf"
+    },
+    {
+      id: 7, type: "news", category: "뉴스",
+      title: "2026 스승의 날 대비 청탁금지법 Q&A 배포",
+      summary: "국민권익위원회가 교원과 학부모가 헷갈리기 쉬운 청탁금지법 적용 사례를 문답형으로 정리한 안내자료를 배포했다. 촌지·선물 관행과 관련한 현장의 혼선을 줄이기 위한 조치다.",
+      source: "대한민국 정책브리핑", date: "2026.05.15", ref: "https://www.korea.kr/news/policyNewsView.do?newsId=148964277"
+    },
+    {
+      id: 8, type: "issues", category: "주요이슈",
+      title: "공익신고자의 이중 부담 — 보호·보상 절차 개편 필요성 제기",
+      summary: "국회입법조사처가 '이슈와 논점' 보고서를 통해 공익신고자가 신고와 별도로 보상 신청 절차까지 직접 부담해야 하는 현행 제도의 문제를 지적했다. 절차 안내 강화와 원스톱 처리 체계 마련이 대안으로 제시됐다.",
+      source: "국회입법조사처 (이슈와 논점 제2458호)", date: "2026.01.05", ref: "#"
+    },
+    {
+      id: 9, type: "papers", category: "논문",
+      title: "이해충돌방지법의 제정과 부패방지",
+      summary: "이해충돌방지법의 도입 배경과 주요 입법례를 검토하고, 시행 이후 공직사회 부패방지 효과와 향후 보완이 필요한 지점을 분석했다.",
+      source: "한국학술지인용색인(KCI)", date: "2026.03.12", ref: "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002791967"
     }
   ]
 };
@@ -47,7 +65,7 @@ const SAMPLE_DATA = {
 // ── STATE ──────────────────────────────────────
 let currentTab = "news";
 let selectedSources = new Set();
-let displayedCount = 6;
+let displayedCount = 2;
 
 // config.js의 키를 우선 사용, 없으면 localStorage 폴백
 function getActiveKey() {
@@ -74,10 +92,21 @@ document.addEventListener("DOMContentLoaded", () => {
   setupIntersectionObserver();
   setupProposalPreview();
   setupHeroVideo();
+  updateStatCounts();
 
   // 키 상태 버튼 업데이트
   updateKeyStatusBtn();
 });
+
+// ── STAT COUNTS ────────────────────────────────
+function updateStatCounts() {
+  const newsEl  = document.getElementById("news-count");
+  const paperEl = document.getElementById("paper-count");
+  const issueEl = document.getElementById("issue-count");
+  if (newsEl)  newsEl.textContent  = SAMPLE_DATA.news.filter(d => d.type === "news").length;
+  if (paperEl) paperEl.textContent = SAMPLE_DATA.news.filter(d => d.type === "papers").length;
+  if (issueEl) issueEl.textContent = SAMPLE_DATA.news.filter(d => d.type === "issues").length;
+}
 
 // ── HERO VIDEO SETUP ──────────────────────────
 function setupHeroVideo() {
@@ -119,7 +148,7 @@ function setupTabs() {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentTab = btn.dataset.tab;
-      displayedCount = 6;
+      displayedCount = 2;
       renderCards(currentTab);
     });
   });
@@ -157,6 +186,9 @@ function renderCards(tab) {
   const grid = document.getElementById("cards-grid");
   const data = getFilteredData(tab);
   const slice = data.slice(0, displayedCount);
+
+  const loadMoreWrap = document.querySelector(".load-more-wrap");
+  if (loadMoreWrap) loadMoreWrap.style.display = slice.length >= data.length ? "none" : "";
 
   if (slice.length === 0) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:60px 0;font-size:14px;">데이터가 없습니다.</div>`;
